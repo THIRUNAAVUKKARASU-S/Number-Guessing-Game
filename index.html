@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mundinja Kandupudi — Meme-Powered Number Guessing Game</title>
+    <meta name="description"
+        content="A state-of-the-art interactive number guessing game powered by memes, dynamic synth sound effects, custom cyberpunk illustrations, and high-score tracking.">
+    <!-- Google Fonts for typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Floating Particle Background -->
+    <div id="particle-container" aria-hidden="true"></div>
+
+    <!-- Background Glow Blobs -->
+    <div class="glow-blob blob-1" aria-hidden="true"></div>
+    <div class="glow-blob blob-2" aria-hidden="true"></div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="game-header glass-panel">
+            <div class="logo-area">
+                <span class="logo-icon" aria-hidden="true">🎮</span>
+                <h1 id="game-title">Mundinja <span class="gradient-text">Kandupudi</span></h1>
+            </div>
+
+            <div class="header-controls">
+                <!-- Sound Toggle -->
+                <button id="sound-toggle" class="icon-button glass-button" aria-label="Toggle Sound Effects"
+                    title="Toggle Sound">
+                    <span id="sound-icon">🔊</span>
+                    <span class="button-text">SFX ON</span>
+                </button>
+
+                <!-- Reset High Scores -->
+                <button id="reset-stats" class="text-button glass-button" aria-label="Reset Statistics and High Scores">
+                    Reset Stats
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <main class="dashboard-grid">
+
+            <!-- Left Panel: The Game Console -->
+            <section class="console-card glass-panel" aria-labelledby="console-title">
+                <div class="card-header">
+                    <span class="status-indicator"></span>
+                    <h2 id="console-title">GAME TERMINAL</h2>
+                </div>
+
+                <!-- Difficulty Selector Slider/Pills -->
+                <div class="difficulty-container">
+                    <label id="difficulty-label" class="section-label">Select Difficulty</label>
+                    <div class="difficulty-selector" role="radiogroup" aria-labelledby="difficulty-label">
+                        <button id="diff-easy" class="diff-btn active" role="radio" aria-checked="true"
+                            data-difficulty="easy">
+                            <span class="diff-title">EASY</span>
+                            <span class="diff-range">1–50</span>
+                        </button>
+                        <button id="diff-medium" class="diff-btn" role="radio" aria-checked="false"
+                            data-difficulty="medium">
+                            <span class="diff-title">MEDIUM</span>
+                            <span class="diff-range">1–100</span>
+                        </button>
+                        <button id="diff-hard" class="diff-btn" role="radio" aria-checked="false"
+                            data-difficulty="hard">
+                            <span class="diff-title">HARD</span>
+                            <span class="diff-range">1–500</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Input & Feedback Section -->
+                <div class="play-area">
+                    <div class="range-display">
+                        Range: <span id="current-range-text" class="neon-text-blue">1 – 50</span>
+                    </div>
+
+                    <form id="guess-form" class="guess-form" novalidate>
+                        <div class="input-wrapper">
+                            <!-- Quick Decrease Buttons -->
+                            <div class="quick-adjusters">
+                                <button type="button" id="adjust-down-5" class="adjust-btn glass-button"
+                                    aria-label="Decrease by 5">-5</button>
+                                <button type="button" id="adjust-down-1" class="adjust-btn glass-button"
+                                    aria-label="Decrease by 1">-1</button>
+                            </div>
+
+                            <div class="input-container">
+                                <input type="number" id="guess-input" min="1" max="50" required
+                                    placeholder="Enter a number..." aria-label="Enter your guess number">
+                                <div class="input-focus-glow"></div>
+                            </div>
+
+                            <!-- Quick Increase Buttons -->
+                            <div class="quick-adjusters">
+                                <button type="button" id="adjust-up-1" class="adjust-btn glass-button"
+                                    aria-label="Increase by 1">+1</button>
+                                <button type="button" id="adjust-up-5" class="adjust-btn glass-button"
+                                    aria-label="Increase by 5">+5</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="submit-btn" class="submit-button primary-glow">
+                            SUBMIT GUESS
+                        </button>
+                    </form>
+
+                    <div id="alert-box" class="alert-box hidden" role="alert"></div>
+                </div>
+            </section>
+
+            <!-- Center Panel: Meme Feedback Display -->
+            <section class="feedback-card glass-panel" aria-labelledby="feedback-title">
+                <div class="card-header">
+                    <h2 id="feedback-title">MEME REACTION</h2>
+                </div>
+
+                <div class="meme-reaction-panel">
+                    <!-- Default Screen -->
+                    <div id="meme-idle-state" class="meme-state-view">
+                        <div class="meme-placeholder-icon">🤔</div>
+                        <p class="meme-placeholder-text">Make a guess to see the reaction!</p>
+                    </div>
+
+                    <!-- Active Feedback Screen -->
+                    <div id="meme-active-state" class="meme-state-view hidden">
+                        <div class="meme-bubble-speech" id="reaction-speech-bubble">
+                            <span class="speech-icon" id="reaction-emoji">📈</span>
+                            <span class="speech-text" id="reaction-text">TOO LOW!</span>
+                        </div>
+                        <div class="meme-container">
+                            <img id="reaction-meme-image" src="" alt="Meme feedback reaction graphic"
+                                class="meme-image">
+                            <div class="meme-glow-effect"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Game Statistics Dashboard -->
+            <section class="stats-card glass-panel" aria-labelledby="stats-title">
+                <div class="card-header">
+                    <h2 id="stats-title">STATS DASHBOARD</h2>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <span class="stat-label">CURRENT SCORE</span>
+                        <span id="stat-current-score" class="stat-value neon-text-blue">100</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">ATTEMPTS USED</span>
+                        <span id="stat-attempts" class="stat-value neon-text-purple">0</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">DIFFICULTY LEVEL</span>
+                        <span id="stat-difficulty" class="stat-value neon-text-cyan">EASY</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">MEMES UNLOCKED</span>
+                        <span id="stat-memes-unlocked" class="stat-value neon-text-green">0 / 6</span>
+                    </div>
+                    <div class="stat-box span-2">
+                        <span class="stat-label">BEST SCORE (THIS MODE)</span>
+                        <span id="stat-best-score" class="stat-value neon-text-gold">--</span>
+                    </div>
+                </div>
+
+                <div class="last-guess-tracker">
+                    <div class="tracker-header">LAST 5 GUESSES</div>
+                    <ul id="guess-history-list" class="history-list">
+                        <li class="history-empty">No guesses made yet</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Panel: Meme Vault Gallery -->
+        <section class="vault-section glass-panel" aria-labelledby="vault-title">
+            <div class="vault-header">
+                <div class="vault-heading-area">
+                    <span class="vault-icon" aria-hidden="true">🔑</span>
+                    <h2 id="vault-title">MEME VAULT</h2>
+                    <span class="vault-progress-badge" id="vault-badge-count">0 / 6 UNLOCKED</span>
+                </div>
+
+                <!-- Category Filters -->
+                <div class="gallery-filters" role="tablist" aria-label="Meme Category Filter">
+                    <button class="filter-tab active" role="tab" aria-selected="true" data-filter="all">ALL</button>
+                    <button class="filter-tab" role="tab" aria-selected="false" data-filter="accurate">ACCURATE</button>
+                    <button class="filter-tab" role="tab" aria-selected="false" data-filter="very_close">VERY
+                        CLOSE</button>
+                    <button class="filter-tab" role="tab" aria-selected="false" data-filter="low">LOW</button>
+                    <button class="filter-tab" role="tab" aria-selected="false" data-filter="too_low">TOO LOW</button>
+                    <button class="filter-tab" role="tab" aria-selected="false" data-filter="high">HIGH</button>
+                    <button class="filter-tab" role="tab" aria-selected="false" data-filter="too_high">TOO HIGH</button>
+                </div>
+            </div>
+
+            <!-- Meme Grid -->
+            <div id="meme-gallery-grid" class="gallery-grid">
+                <!-- Meme templates are dynamically injected here, or outputted with template slots for accessibility -->
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="game-footer">
+            <p>Built with ❤️ by Antigravity AI. Cyberpunk Gamer Theme. Clean Code Architecture.</p>
+        </footer>
+    </div>
+
+    <!-- Victory Overlay Modal -->
+    <div id="victory-modal" class="modal-overlay hidden" role="dialog" aria-modal="true"
+        aria-labelledby="victory-heading">
+        <div class="modal-content glass-panel primary-glow-green">
+            <button id="close-modal" class="modal-close-btn" aria-label="Close Victory Modal">&times;</button>
+
+            <div class="victory-header">
+                <div class="victory-icon-ring">🏆</div>
+                <h2 id="victory-heading" class="gradient-text-green">VICTORY UNLOCKED!</h2>
+                <p class="victory-sub">You decrypted the network frequency!</p>
+            </div>
+
+            <div class="victory-details-grid">
+                <div class="victory-detail-card">
+                    <span class="v-label">SECRET NUMBER</span>
+                    <span id="v-secret-number" class="v-value neon-text-green">30</span>
+                </div>
+                <div class="victory-detail-card">
+                    <span class="v-label">FINAL SCORE</span>
+                    <span id="v-final-score" class="v-value neon-text-blue">85</span>
+                </div>
+                <div class="victory-detail-card">
+                    <span class="v-label">ATTEMPTS USED</span>
+                    <span id="v-attempts" class="v-value neon-text-purple">3</span>
+                </div>
+                <div class="victory-detail-card">
+                    <span class="v-label">DIFFICULTY</span>
+                    <span id="v-difficulty" class="v-value neon-text-cyan">EASY</span>
+                </div>
+            </div>
+
+            <div class="victory-meme-area">
+                <div class="victory-meme-title">🎯 VICTORY REACTION</div>
+                <div class="victory-meme-container">
+                    <img id="v-meme-image" src="assets/memes/accurate.jpg" alt="Victory celebratory meme"
+                        class="victory-meme">
+                </div>
+            </div>
+
+            <div class="victory-actions">
+                <button id="play-again-btn" class="play-again-btn primary-glow-green">
+                    PLAY AGAIN
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Canvas for Confetti -->
+    <canvas id="confetti-canvas" class="confetti-canvas hidden" aria-hidden="true"></canvas>
+
+    <!-- JS Scripts -->
+    <script src="script.js"></script>
+</body>
+
+</html>
